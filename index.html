@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>정무수첩 연결</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f6fb; color: #172033; }
+    main { width: min(88vw, 420px); padding: 32px 26px; border-radius: 18px; background: white; box-shadow: 0 14px 40px #22304a1a; text-align: center; }
+    h1 { margin: 0 0 14px; font-size: 1.45rem; }
+    p { margin: 0; line-height: 1.65; color: #566176; }
+    a { display: none; margin-top: 22px; padding: 13px 18px; border-radius: 10px; background: #1859c9; color: white; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>정무수첩</h1>
+    <p id="status">현재 서버에 연결하고 있습니다.</p>
+    <a id="open-app" rel="noreferrer">정무수첩 열기</a>
+  </main>
+  <script>
+    const status = document.querySelector('#status');
+    const link = document.querySelector('#open-app');
+
+    fetch('./config.json', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('config');
+        return response.json();
+      })
+      .then((config) => {
+        const target = new URL(config.app_url);
+        if (target.protocol !== 'https:') throw new Error('https');
+        status.textContent = '정무수첩으로 이동합니다.';
+        link.href = target.href;
+        link.style.display = 'inline-block';
+        window.setTimeout(() => window.location.replace(target.href), 700);
+      })
+      .catch(() => {
+        status.textContent = '서버 연결 준비 중입니다. 잠시 후 다시 시도해 주세요.';
+      });
+  </script>
+</body>
+</html>
